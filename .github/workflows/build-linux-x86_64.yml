@@ -25,7 +25,7 @@ jobs:
             python2 python2-dev \
             m4 yasm zip unzip xz-utils ccache \
             autoconf2.13 \
-            libgtk-3-dev libasound2-dev libxt-dev \
+            libgtk-3-dev libgtk2.0-dev libasound2-dev libxt-dev \
             libdbus-glib-1-dev
           # mach looks for python2.7
           if [ ! -e /usr/bin/python2.7 ]; then
