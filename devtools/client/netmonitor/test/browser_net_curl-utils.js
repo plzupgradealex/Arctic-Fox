@@ -118,21 +118,26 @@ function testRemoveBinaryDataFromMultipartText(data) {
   ].join("");
 
   const EXPECTED_WIN_RESULT = [
-    '"' + boundary + '"^',
-    "\u000d\u000A\u000d\u000A",
-    '"Content-Disposition: form-data; name=""param1"""^',
-    "\u000d\u000A\u000d\u000A",
-    '"value1"^',
-    "\u000d\u000A",
-    '"' + boundary + '"^',
-    "\u000d\u000A\u000d\u000A",
-    '"Content-Disposition: form-data; name=""file""; filename=""filename.png"""^',
-    "\u000d\u000A",
-    '"Content-Type: image/png"^',
-    "\u000d\u000A\u000d\u000A",
-    '"' + boundary + '--"^',
-    "\u000d\u000A",
-    '""'
+    '"',
+    boundary,
+    "^\u000A\u000A",
+    "^\u000A\u000A",
+    'Content-Disposition: form-data; name=""param1""',
+    "^\u000A\u000A",
+    "^\u000A\u000A",
+    "value1",
+    "^\u000A\u000A",
+    boundary,
+    "^\u000A\u000A",
+    "^\u000A\u000A",
+    'Content-Disposition: form-data; name=""file""; filename=""filename.png""',
+    "^\u000A\u000A",
+    "Content-Type: image/png",
+    "^\u000A\u000A",
+    "^\u000A\u000A",
+    boundary + "--",
+    "^\u000A\u000A",
+    '"',
   ].join("");
 
   if (Services.appinfo.OS != "WINNT") {
@@ -196,8 +201,18 @@ function testEscapeStringWin() {
 
   let newLines = "line1\r\nline2\r\nline3";
   is(CurlUtils.escapeStringWin(newLines),
-    '"line1"^\u000d\u000A"line2"^\u000d\u000A"line3"',
+    '"line1^\u000A\u000Aline2^\u000A\u000Aline3"',
     "Newlines should be escaped.");
+
+  let mixedNewLines = "line1\r\nline2\r\rline3\n\nline4";
+  is(CurlUtils.escapeStringWin(mixedNewLines),
+    '"line1^\u000A\u000Aline2^\u000A\u000A^\u000A\u000Aline3^\u000A\u000A^\u000A\u000Aline4"',
+    "All newline variants should be escaped.");
+
+  let evilCommand = 'query=evil\r\rcmd" /c timeout /t 3 & calc.exe\r\r';
+  is(CurlUtils.escapeStringWin(evilCommand),
+    '"query=evil^\u000A\u000A^\u000A\u000Acmd"" /c timeout /t 3 & calc.exe^\u000A\u000A^\u000A\u000A"',
+    "The evil command is escaped properly");
 }
 
 function* createCurlData(selected, network, controller) {

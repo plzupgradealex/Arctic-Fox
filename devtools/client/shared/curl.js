@@ -388,13 +388,16 @@ const CurlUtils = {
        Replace each backslash with double backslash to make sure
        MS Crt arguments parser won't collapse them.
 
-       Replace new line outside of quotes since cmd.exe doesn't let
-       to do it inside.
+       Lastly we replace new lines with ^ and TWO new lines because the
+       first new line is there to enact the escape command the second
+       is the character to escape (in this case new line). No carriage
+       returns are emitted, so they cannot break out of the quoted
+       string when the command is pasted into cmd.exe.
     */
     return "\"" + str.replace(/"/g, "\"\"")
                      .replace(/%/g, "\"%\"")
                      .replace(/\\/g, "\\\\")
-                     .replace(/[\r\n]+/g, "\"^$&\"") + "\"";
+                     .replace(/\r?\n|\r/g, "^\n\n") + "\"";
   }
 };
 
